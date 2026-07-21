@@ -65,6 +65,12 @@ namespace MySQLDB.Persistance
                     Id = 1,
                     UserId = 1,
                     RoleId = 1
+                },
+                new UserRole
+                {
+                    Id = 2,
+                    UserId = 1,
+                    RoleId = 2
                 }
             };
 

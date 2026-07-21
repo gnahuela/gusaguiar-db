@@ -23,6 +23,14 @@ namespace MySQLDB.Persistance
 
         public DbSet<Subscription> Subscriptions { get; set; }
 
+        public DbSet<Comment> Comments { get; set; }
+
+        public DbSet<CommentVote> CommentVotes { get; set; }
+
+        public DbSet<Notification> Notifications { get; set; }
+
+        public DbSet<SocialExperimentEmail> SocialExperimentEmails { get; set; }
+
         #region Es
 
         public DbSet<EsProduct> EsProducts { get; set; }
@@ -64,6 +72,10 @@ namespace MySQLDB.Persistance
 
             modelBuilder.Entity<UserEmail>()
                 .HasIndex(upi => new { upi.UserId, upi.Step, upi.Code })
+                .IsUnique();
+
+            modelBuilder.Entity<CommentVote>()
+                .HasIndex(cv => new { cv.UserId, cv.CommentId })
                 .IsUnique();
 
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())

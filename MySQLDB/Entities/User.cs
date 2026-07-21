@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MySQLDB.Entities
@@ -16,6 +17,9 @@ namespace MySQLDB.Entities
         [Required]
         [MaxLength(255)]
         public string Email { get; set; }
+
+        [MaxLength(2)]
+        public string? Lang { get; set; }
 
         [MaxLength(100)]
         public string? Nick { get; set; }
