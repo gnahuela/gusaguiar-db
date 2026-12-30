@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MySQLDB.Entities
 {
+
     [Table("User")]
     public class User : CrudEntity
     {
@@ -26,6 +27,8 @@ namespace MySQLDB.Entities
 
         [MaxLength(200)]
         public string? Name { get; set; }
+
+        public DateTime? Birthdate { get; set; }
 
         [MaxLength(200)]
         public string? FirstNames { get; set; }

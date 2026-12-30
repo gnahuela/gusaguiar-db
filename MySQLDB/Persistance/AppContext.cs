@@ -31,6 +31,18 @@ namespace MySQLDB.Persistance
 
         public DbSet<SocialExperimentEmail> SocialExperimentEmails { get; set; }
 
+        public DbSet<OracleReading> OracleReadings { get; set; }
+
+        public DbSet<EmailStep> EmailSteps { get; set; }
+
+        public DbSet<ForumTopic> ForumTopics { get; set; }
+
+        public DbSet<ForumTopicImage> ForumTopicImages { get; set; }
+
+        public DbSet<ForumTopicKeyword> ForumTopicKeywords { get; set; }
+
+        public DbSet<ForumTopicVote> ForumTopicVotes { get; set; }
+
         #region Es
 
         public DbSet<EsProduct> EsProducts { get; set; }
@@ -77,6 +89,95 @@ namespace MySQLDB.Persistance
             modelBuilder.Entity<CommentVote>()
                 .HasIndex(cv => new { cv.UserId, cv.CommentId })
                 .IsUnique();
+
+            // Índice recomendado en Comment
+            modelBuilder.Entity<Comment>()
+                .HasIndex(c => new { c.ThreadId, c.IsDeleted })
+                .HasDatabaseName("idx_comment_thread_deleted");
+
+            // ProductItem: orden y recursos flexibles en JSON
+            modelBuilder.Entity<ProductItem>(entity =>
+            {
+                entity.Property(e => e.SortOrder)
+                    .HasDefaultValue(0);
+
+                entity.Property(e => e.AssetsJson)
+                    .HasColumnType("json");
+            });
+
+            // ForumTopic
+            modelBuilder.Entity<ForumTopic>(entity =>
+            {
+                entity.Property(e => e.Category).HasDefaultValue("General");
+                entity.Property(e => e.ContextType).HasDefaultValue("general");
+                entity.Property(e => e.Upvotes).HasDefaultValue(1);
+                entity.Property(e => e.Downvotes).HasDefaultValue(0);
+                entity.Property(e => e.IsDeleted).HasDefaultValue(false);
+                entity.Property(e => e.IsHidden).HasDefaultValue(false);
+
+                entity.HasIndex(e => new { e.Category, e.IsDeleted, e.IsHidden })
+                    .HasDatabaseName("idx_forum_category");
+
+                entity.HasIndex(e => new { e.ContextType, e.ContextId, e.IsDeleted })
+                    .HasDatabaseName("idx_forum_context");
+
+                // Si usas EF Core 7 o superior, puedes agregar .IsDescending() al final
+                entity.HasIndex(e => e.CreatedAt)
+                    .IsDescending()
+                    .HasDatabaseName("idx_forum_created");
+
+                entity.Property(e => e.UpdatedAt)
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+                    .ValueGeneratedOnAddOrUpdate();
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // ForumTopicImage
+            modelBuilder.Entity<ForumTopicImage>(entity =>
+            {
+                entity.Property(e => e.SortOrder).HasDefaultValue((byte)0);
+
+                entity.HasOne(e => e.ForumTopic)
+                    .WithMany(t => t.Images)
+                    .HasForeignKey(e => e.ForumTopicId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ForumTopicKeyword
+            modelBuilder.Entity<ForumTopicKeyword>(entity =>
+            {
+                entity.HasIndex(e => e.Keyword)
+                    .HasDatabaseName("idx_forum_keyword");
+
+                entity.HasOne(e => e.ForumTopic)
+                    .WithMany(t => t.Keywords)
+                    .HasForeignKey(e => e.ForumTopicId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // ForumTopicVote
+            modelBuilder.Entity<ForumTopicVote>(entity =>
+            {
+                entity.HasIndex(e => new { e.UserId, e.ForumTopicId })
+                    .IsUnique()
+                    .HasDatabaseName("uq_user_topic_vote");
+
+                entity.HasOne(e => e.User)
+                    .WithMany()
+                    .HasForeignKey(e => e.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.ForumTopic)
+                    .WithMany(t => t.Votes)
+                    .HasForeignKey(e => e.ForumTopicId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.ToTable(t => t.HasCheckConstraint("chk_forum_vote_type", "`VoteType` IN (-1, 1)"));
+            });
 
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {

@@ -27,6 +27,10 @@ namespace MySQLDB.Entities
         public int ProductId { get; set; }
 
         public Product Product { get; set; }
+
+        public int SortOrder { get; set; } = 0;
+
+        public string? AssetsJson { get; set; }
     }
 
     [Table("EsProductItem")]

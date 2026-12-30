@@ -71,6 +71,9 @@ namespace MySQLDB.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("ThreadId", "IsDeleted")
+                        .HasDatabaseName("idx_comment_thread_deleted");
+
                     b.ToTable("Comment");
                 });
 
@@ -108,6 +111,52 @@ namespace MySQLDB.Migrations
                         .IsUnique();
 
                     b.ToTable("CommentVote");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.EmailStep", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("DATETIME")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(333)
+                        .HasColumnType("varchar(333)");
+
+                    b.Property<string>("Folder")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<string>("Lang")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("varchar(2)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int?>("Step")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EmailStep");
                 });
 
             modelBuilder.Entity("MySQLDB.Entities.EsProduct", b =>
@@ -196,6 +245,200 @@ namespace MySQLDB.Migrations
                     b.ToTable("EsProductItem");
                 });
 
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasDefaultValue("General");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ContextId")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ContextLabel")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("ContextMeta")
+                        .HasColumnType("JSON");
+
+                    b.Property<string>("ContextType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasDefaultValue("general");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("DATETIME")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.Property<int>("Downvotes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsHidden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("varchar(180)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("DATETIME")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP");
+
+                    b.Property<int>("Upvotes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .IsDescending()
+                        .HasDatabaseName("idx_forum_created");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Category", "IsDeleted", "IsHidden")
+                        .HasDatabaseName("idx_forum_category");
+
+                    b.HasIndex("ContextType", "ContextId", "IsDeleted")
+                        .HasDatabaseName("idx_forum_context");
+
+                    b.ToTable("ForumTopic");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopicImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("DATETIME")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.Property<int>("ForumTopicId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<sbyte>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TINYINT")
+                        .HasDefaultValue((sbyte)0);
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ForumTopicId");
+
+                    b.ToTable("ForumTopicImage");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopicKeyword", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<int>("ForumTopicId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Keyword")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ForumTopicId");
+
+                    b.HasIndex("Keyword")
+                        .HasDatabaseName("idx_forum_keyword");
+
+                    b.ToTable("ForumTopicKeyword");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopicVote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("DATETIME")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.Property<int>("ForumTopicId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VoteType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ForumTopicId");
+
+                    b.HasIndex("UserId", "ForumTopicId")
+                        .IsUnique()
+                        .HasDatabaseName("uq_user_topic_vote");
+
+                    b.ToTable("ForumTopicVote", t =>
+                        {
+                            t.HasCheckConstraint("chk_forum_vote_type", "`VoteType` IN (-1, 1)");
+                        });
+                });
+
             modelBuilder.Entity("MySQLDB.Entities.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -237,6 +480,88 @@ namespace MySQLDB.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Notification");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.OracleReading", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("AiReading")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("BirthDate")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("CardsJson")
+                        .HasColumnType("json");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("DATETIME")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("ExtraJson")
+                        .HasColumnType("json");
+
+                    b.Property<string>("Folder")
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Lang")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<string>("OptionA")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("OptionB")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("PathAJson")
+                        .HasColumnType("json");
+
+                    b.Property<string>("PathBJson")
+                        .HasColumnType("json");
+
+                    b.Property<string>("SpreadName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Topic")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("DATETIME");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("OracleReading");
                 });
 
             modelBuilder.Entity("MySQLDB.Entities.Product", b =>
@@ -288,6 +613,9 @@ namespace MySQLDB.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<string>("AssetsJson")
+                        .HasColumnType("json");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -309,6 +637,11 @@ namespace MySQLDB.Migrations
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -609,6 +942,9 @@ namespace MySQLDB.Migrations
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("Birthdate")
+                        .HasColumnType("DATETIME");
 
                     b.Property<string>("ConfirmationToken")
                         .HasMaxLength(255)
@@ -938,6 +1274,58 @@ namespace MySQLDB.Migrations
                     b.Navigation("ProductItem");
                 });
 
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopic", b =>
+                {
+                    b.HasOne("MySQLDB.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopicImage", b =>
+                {
+                    b.HasOne("MySQLDB.Entities.ForumTopic", "ForumTopic")
+                        .WithMany("Images")
+                        .HasForeignKey("ForumTopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ForumTopic");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopicKeyword", b =>
+                {
+                    b.HasOne("MySQLDB.Entities.ForumTopic", "ForumTopic")
+                        .WithMany("Keywords")
+                        .HasForeignKey("ForumTopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ForumTopic");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopicVote", b =>
+                {
+                    b.HasOne("MySQLDB.Entities.ForumTopic", "ForumTopic")
+                        .WithMany("Votes")
+                        .HasForeignKey("ForumTopicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MySQLDB.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ForumTopic");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MySQLDB.Entities.Notification", b =>
                 {
                     b.HasOne("MySQLDB.Entities.Comment", "Comment")
@@ -959,6 +1347,17 @@ namespace MySQLDB.Migrations
                     b.Navigation("Comment");
 
                     b.Navigation("TriggeredByUser");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.OracleReading", b =>
+                {
+                    b.HasOne("MySQLDB.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
@@ -1062,6 +1461,15 @@ namespace MySQLDB.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MySQLDB.Entities.ForumTopic", b =>
+                {
+                    b.Navigation("Images");
+
+                    b.Navigation("Keywords");
+
+                    b.Navigation("Votes");
                 });
 #pragma warning restore 612, 618
         }
